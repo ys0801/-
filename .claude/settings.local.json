@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn dependency:purge-local-repository -DactTransitively=false -DreResolve=false)",
+      "Bash(mvn dependency:resolve -U)",
+      "Bash(mvn clean *)"
+    ]
+  }
+}

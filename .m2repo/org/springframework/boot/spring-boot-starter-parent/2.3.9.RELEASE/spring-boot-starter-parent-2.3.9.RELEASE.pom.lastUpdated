@@ -1,0 +1,6 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Mon May 04 00:39:24 CST 2026
+@default-central-https\://repo.maven.apache.org/maven2/.lastUpdated=1777826364648
+@default-spring-https\://maven.aliyun.com/repository/spring/.lastUpdated=1777826353477
+https\://maven.aliyun.com/repository/spring/.error=Could not transfer artifact org.springframework.boot\:spring-boot-starter-parent\:pom\:2.3.9.RELEASE from/to spring (https\://maven.aliyun.com/repository/spring)\: Permission denied\: getsockopt
+https\://repo.maven.apache.org/maven2/.error=Could not transfer artifact org.springframework.boot\:spring-boot-starter-parent\:pom\:2.3.9.RELEASE from/to central (https\://repo.maven.apache.org/maven2)\: Permission denied\: getsockopt

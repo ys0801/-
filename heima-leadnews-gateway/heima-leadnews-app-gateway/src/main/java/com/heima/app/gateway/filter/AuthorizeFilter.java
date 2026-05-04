@@ -17,41 +17,53 @@ import reactor.core.publisher.Mono;
 
 @Component
 @Slf4j
-public class AuthorizeFilter implements GlobalFilter, Ordered {
+public class AuthorizeFilter implements Ordered, GlobalFilter {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        //1.获取request和response对象
+        //1.获取Request对象和Response对象
         ServerHttpRequest request = exchange.getRequest();
         ServerHttpResponse response = exchange.getResponse();
-        //2.判断是否是登录
+        //2.判断当前请求是否为登录请求，如果是，直接放行
         if (request.getURI().getPath().contains("/login")) {
             //放行
             return chain.filter(exchange);
         }
-        //3.获取token
+        //3.获取当前请求的token信息
         String token = request.getHeaders().getFirst("token");
         //4.判断token是否存在
         if (StringUtils.isBlank(token)) {
             response.setStatusCode(HttpStatus.UNAUTHORIZED);
             return response.setComplete();
         }
-        //5.解析token
+        //5.判断token是否有效
+        //5.1 解析token
         try {
-            Claims claimsBody = AppJwtUtil.getClaimsBody(token);
-            int result = AppJwtUtil.verifyToken(claimsBody);
+            Claims body = AppJwtUtil.getClaimsBody(token);
+            //5.2 判断token是否有效
+            int result = AppJwtUtil.verifyToken(body);
             if (result == 1 || result == 2) {
+                //5.3 token过期
                 response.setStatusCode(HttpStatus.UNAUTHORIZED);
                 return response.setComplete();
             }
+            //获取用户信息
+            Integer userId = (Integer) body.get("id");
+            //将用户信息放入到header中
+            ServerHttpRequest serverHttpRequest = request.mutate().headers(httpHeaders -> {
+                httpHeaders.add("userId", userId + "");
+            }).build();
+            //重置请求
+            exchange.mutate().request(serverHttpRequest);
         } catch (Exception e) {
             e.printStackTrace();
+            //5.4 token无效
             response.setStatusCode(HttpStatus.UNAUTHORIZED);
             return response.setComplete();
         }
-
-        //放行
+        //6.放行
         return chain.filter(exchange);
     }
+
 
     @Override
     public int getOrder() {

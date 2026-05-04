@@ -6,7 +6,9 @@ import com.heima.model.common.dtos.ResponseResult;
 import com.heima.model.common.enums.AppHttpCodeEnum;
 import com.heima.model.search.dtos.UserSearchDto;
 import com.heima.model.user.pojos.ApUser;
+import com.heima.search.service.ApUserSearchService;
 import com.heima.search.service.ArticleSearchService;
+import com.heima.utils.common.AppThreadLocalUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.elasticsearch.action.search.SearchRequest;
@@ -34,12 +36,19 @@ import java.util.Map;
 public class ArticleSearchServiceImpl implements ArticleSearchService {
     @Autowired
     private RestHighLevelClient restHighLevelClient;
+    @Autowired
+    private ApUserSearchService apUserSearchService;
 
     @Override
     public ResponseResult search(UserSearchDto userSearchDto) {
         //1. 检查参数
         if (userSearchDto == null || StringUtils.isBlank(userSearchDto.getSearchWords())) {
             return ResponseResult.errorResult(AppHttpCodeEnum.PARAM_INVALID, "参数不合法");
+        }
+        ApUser user = AppThreadLocalUtil.getUser();
+        //1.1 异步调用保存搜索记录
+        if (user != null && userSearchDto.getFromIndex() == 0) {
+            apUserSearchService.insert(userSearchDto.getSearchWords(), AppThreadLocalUtil.getUser().getId());
         }
         //2. 设置查询条件
         SearchRequest searchRequest = new SearchRequest("app_info_article");
